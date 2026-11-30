@@ -568,7 +568,7 @@ export function ThemePage() {
     setAppearance((a) => ({
       ...a,
       preset: preset.id,
-      colors: { ...preset.colors },
+      colors: preset.colors ? { ...preset.colors } : (a?.colors || {}),
       radius: preset.radius,
       font: preset.font,
       headingFont: preset.headingFont,
