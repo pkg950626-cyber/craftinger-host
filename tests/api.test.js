@@ -63,8 +63,13 @@ before(async () => {
   await waitForServer();
 });
 
-after(() => {
-  if (child) child.kill('SIGTERM');
+after(async () => {
+  if (child) {
+    await new Promise((resolve) => {
+      child.once('exit', resolve);
+      child.kill('SIGTERM');
+    });
+  }
   fs.rmSync(dataDir, { recursive: true, force: true });
 });
 
