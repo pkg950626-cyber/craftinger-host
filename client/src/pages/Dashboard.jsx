@@ -6,7 +6,7 @@ import {
   Icon, Btn, Card, Badge, tone, Alert, Loading, Empty, Field, Input, Select, Textarea,
   Modal, useToast, PageHeader, Tabs, ErrorBox, useApi, Switch,
 } from '../ui.jsx';
-import './dashboard.css';
+import '../dashboard.css';
 
 const NAV = [
   { group: 'Overview', items: [{ to: '/dashboard', label: 'Dashboard', icon: 'dashboard', end: true }] },
