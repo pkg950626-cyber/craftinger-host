@@ -179,9 +179,9 @@ function seedCatalog() {
     const insert = db.prepare(
       'INSERT INTO payment_methods (name, type, account_title, account_number, instructions, enabled, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)',
     );
-    insert.run('Easypaisa', 'manual', '', '', 'Add your Easypaisa account details in the owner panel before enabling this method.', 0, 1);
-    insert.run('JazzCash', 'manual', '', '', 'Add your JazzCash account details in the owner panel before enabling this method.', 0, 2);
-    insert.run('Bank Transfer', 'bank', '', '', 'Add your bank account details in the owner panel before enabling this method.', 0, 3);
+    insert.run('Easypaisa', 'easypaisa', '', '', 'Send the exact invoice total to our Easypaisa account, then enter the transaction ID (TID) from your Easypaisa receipt. Add the real account title and number in Owner panel → Payment Methods before enabling this method.', 0, 1);
+    insert.run('JazzCash', 'jazzcash', '', '', 'Send the exact invoice total to our JazzCash account, then enter the transaction ID (TID) from your JazzCash receipt. Add the real account title and number in Owner panel → Payment Methods before enabling this method.', 0, 2);
+    insert.run('Bank Transfer', 'bank', '', '', 'Transfer the invoice total to our bank account and upload the deposit slip. Add the real bank account details in Owner panel → Payment Methods before enabling this method.', 0, 3);
     insert.run('Manual Payment', 'manual', '', '', 'Contact support for alternative payment arrangements.', 0, 4);
   }
   if (db.prepare('SELECT COUNT(*) AS c FROM faqs').get().c === 0) {

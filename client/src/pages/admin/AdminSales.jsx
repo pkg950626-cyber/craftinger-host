@@ -328,6 +328,42 @@ const EMPTY_METHOD = {
   qr_image: '', logo: '', enabled: true, sort_order: 0,
 };
 
+/* Uploads a payment QR code or logo and stores the resulting server URL. */
+function ImageUploadField({ label: fieldLabel, value, onChange, hint }) {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+
+  const send = async (file) => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const body = new FormData();
+      body.append('file', file);
+      const res = await api('/admin/uploads', { method: 'POST', body });
+      onChange(res.url);
+      toast.success('Image uploaded.');
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Field label={fieldLabel} span={2} hint={hint}>
+      <div className="stack" style={{ gap: '0.4rem' }}>
+        <Input value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder="/uploads/… or https://…" />
+        <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
+          <input type="file" accept="image/*" onChange={(e) => send(e.target.files?.[0])} disabled={busy} />
+          {busy ? <span className="tiny muted">Uploading…</span> : null}
+          {value ? <Btn size="sm" variant="danger" icon="trash" onClick={() => onChange('')}>Remove</Btn> : null}
+        </div>
+        {value ? <img src={value} alt="" style={{ maxHeight: 90, borderRadius: 8, border: '1px solid var(--border)' }} /> : null}
+      </div>
+    </Field>
+  );
+}
+
 export function PaymentMethodsPage() {
   const toast = useToast();
   const { rows, loading, error, reload } = useRows('/admin/payment-methods');
@@ -354,7 +390,7 @@ export function PaymentMethodsPage() {
     <>
       <PageHeader
         title="Payment methods"
-        sub="Customers can only choose enabled methods on the order page."
+        sub="Add the real account details, then enable the method. A method without an account number cannot be enabled, so customers never see empty payment instructions."
         actions={<Btn variant="primary" icon="plus" onClick={() => { form.reset(EMPTY_METHOD); setModal('create'); }}>New method</Btn>}
       />
 
@@ -372,7 +408,9 @@ export function PaymentMethodsPage() {
             </div>
           ) },
           { key: 'account_title', label: 'Account title', render: (m) => m.account_title || '—' },
-          { key: 'account_number', label: 'Account / number', render: (m) => m.account_number || '—' },
+          { key: 'account_number', label: 'Account / number', render: (m) => (m.account_number
+            ? m.account_number
+            : <Badge tone="warning">Needs details</Badge>) },
           { key: 'enabled', label: 'Enabled', render: (m) => <Bool value={m.enabled} /> },
           { key: 'actions', label: '', className: 'col-actions', render: (m) => (
             <div className="row">
@@ -405,8 +443,18 @@ export function PaymentMethodsPage() {
           </Field>
           <Field label="Account title"><Input value={form.values.account_title} onChange={form.set('account_title')} /></Field>
           <Field label="Account number"><Input value={form.values.account_number} onChange={form.set('account_number')} /></Field>
-          <Field label="QR image URL" span={2}><Input value={form.values.qr_image} onChange={form.set('qr_image')} /></Field>
-          <Field label="Logo URL" span={2}><Input value={form.values.logo} onChange={form.set('logo')} /></Field>
+          <ImageUploadField
+            label="QR code image"
+            hint="Upload the QR customers scan. Stored on the server, never a client secret."
+            value={form.values.qr_image}
+            onChange={(v) => form.patch({ qr_image: v })}
+          />
+          <ImageUploadField
+            label="Method logo"
+            hint="Optional logo shown beside this method."
+            value={form.values.logo}
+            onChange={(v) => form.patch({ logo: v })}
+          />
           <Field label="Instructions" span={2} hint="Shown to the customer on the payment step.">
             <Textarea rows={3} value={form.values.instructions} onChange={form.set('instructions')} />
           </Field>
