@@ -123,7 +123,7 @@ test('a customer order is persisted with a pending status and a real total', asy
 
   const list = await request('/api/customer/orders', { cookie: reg.cookie });
   assert.equal(list.status, 200);
-  const order = list.data.orders.find((o) => o.plan_id === plan.id || o.plan_name === plan.name);
+  const order = list.data.orders.find((o) => o.planName === plan.name);
   assert.ok(order, 'the order is returned to its owner');
   assert.equal(order.status, 'pending');
   assert.ok(Number(order.total) > 0, 'total is priced from the plan');
