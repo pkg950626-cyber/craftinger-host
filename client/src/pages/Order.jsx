@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useSite } from '../site.jsx';
-import { api, money, ram } from '../api.js';
+import { api, money, ram, label } from '../api.js';
 import { useApi, Card, Btn, Icon, Field, Input, Select, Textarea, Alert, Loading, Badge, Empty } from '../ui.jsx';
 import { specLines } from '../components/PlanCard.jsx';
 
@@ -18,6 +18,7 @@ export default function Order() {
   const [form, setForm] = useState({ cycle: 'monthly', quantity: 1, os: '', code: '', notes: '' });
   const [quote, setQuote] = useState(null);
   const [state, setState] = useState({ busy: false, error: '', info: '' });
+  const [pay, setPay] = useState({ methodId: '', reference: '', proof: null });
 
   useEffect(() => {
     if (plan?.osOptions?.length && !form.os) setForm((f) => ({ ...f, os: plan.osOptions[0] }));
@@ -65,7 +66,29 @@ export default function Order() {
           notes: `${form.os ? `OS: ${form.os}. ` : ''}${form.notes}`.trim(),
         },
       });
-      navigate(`/dashboard/orders/${res.orderId}?new=1`);
+      // The order exists at this point. Attach the chosen payment proof before
+      // leaving the page, so the owner has everything needed to verify it.
+      let paid = false;
+      if (pay.methodId && (pay.reference.trim() || pay.proof)) {
+        try {
+          const body = new FormData();
+          body.append('orderId', res.orderId);
+          body.append('methodId', pay.methodId);
+          body.append('reference', pay.reference.trim());
+          if (pay.proof) body.append('proof', pay.proof);
+          await api('/customer/payments', { method: 'POST', body });
+          paid = true;
+        } catch (err) {
+          setState({
+            busy: false,
+            info: '',
+            error: `Order ${res.orderNumber || res.orderId} was created, but the payment details were not saved: ${err.message}`,
+            orderId: res.orderId,
+          });
+          return;
+        }
+      }
+      navigate(`/dashboard/orders/${res.orderId}?new=1${paid ? '&paid=1' : ''}`);
     } catch (err) {
       setState({ busy: false, error: err.message, info: '' });
     }
@@ -124,7 +147,16 @@ export default function Order() {
             <Card>
               <h3>Configuration</h3>
               <form onSubmit={submit}>
-                {state.error ? <Alert tone="error">{state.error}</Alert> : null}
+                {state.error ? (
+                  <Alert tone="error">
+                    {state.error}
+                    {state.orderId ? (
+                      <div style={{ marginTop: '0.5rem' }}>
+                        <Btn to={`/dashboard/orders/${state.orderId}`} size="sm" icon="arrow">Open the order and retry</Btn>
+                      </div>
+                    ) : null}
+                  </Alert>
+                ) : null}
 
                 <div className="form-grid">
                   <Field label="Billing cycle">
@@ -190,13 +222,54 @@ export default function Order() {
               {methods.length === 0 ? (
                 <Alert tone="warning">No payment methods are configured yet. Ask the owner to add one before paying.</Alert>
               ) : (
-                <div className="stack mt-2" style={{ gap: '0.4rem' }}>
-                  {methods.slice(0, 4).map((m) => (
-                    <div key={m.id} className="row-between tiny">
-                      <span>{m.name}</span>
-                      <Badge tone="neutral">{m.accountNumber || m.type}</Badge>
-                    </div>
-                  ))}
+                <div className="stack mt-2" style={{ gap: '0.5rem' }}>
+                  <p className="tiny muted" style={{ margin: 0 }}>
+                    Pick how you will pay. The order is created first, then your proof is attached for verification.
+                  </p>
+                  {methods.map((m) => {
+                    const active = String(pay.methodId) === String(m.id);
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        className={`pay-method ${active ? 'active' : ''}`}
+                        onClick={() => setPay({ ...pay, methodId: active ? '' : m.id })}
+                      >
+                        <div className="row-between">
+                          <b>{m.name}</b>
+                          {active ? <Badge tone="success">Selected</Badge> : <Badge tone="neutral">{label(m.type)}</Badge>}
+                        </div>
+                        {m.accountTitle || m.accountNumber ? (
+                          <div className="tiny muted">
+                            {m.accountTitle}{m.accountTitle && m.accountNumber ? ' · ' : ''}{m.accountNumber}
+                          </div>
+                        ) : null}
+                        {active && m.instructions ? <div className="tiny" style={{ marginTop: '0.35rem' }}>{m.instructions}</div> : null}
+                        {active && m.qrImage ? <img src={m.qrImage} alt={`${m.name} QR code`} className="pay-qr" /> : null}
+                      </button>
+                    );
+                  })}
+                  {pay.methodId ? (
+                    <>
+                      <Field label="Transaction ID / reference" hint="Required unless you upload a proof file.">
+                        <Input
+                          value={pay.reference}
+                          onChange={(e) => setPay({ ...pay, reference: e.target.value })}
+                          placeholder="e.g. 1234567890"
+                        />
+                      </Field>
+                      <Field label="Payment proof" hint="Screenshot or PDF up to 4 MB.">
+                        <input
+                          type="file"
+                          accept="image/*,.pdf"
+                          onChange={(e) => setPay({ ...pay, proof: e.target.files?.[0] || null })}
+                        />
+                      </Field>
+                      <p className="tiny muted" style={{ margin: 0 }}>
+                        Nothing is marked paid until the billing team verifies your transaction.
+                      </p>
+                    </>
+                  ) : null}
                 </div>
               )}
             </Card>

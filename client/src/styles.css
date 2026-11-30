@@ -214,6 +214,28 @@ html[data-anim='on'] .card-hover:hover {
 .btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
 .btn-ghost:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
 .btn-soft { background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--text); border-color: color-mix(in srgb, var(--primary) 30%, transparent); }
+/* ------------------------------------------------------- checkout pay method */
+.pay-method {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm, 10px);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+.pay-method:hover { border-color: var(--primary); }
+.pay-method.active {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  box-shadow: 0 0 0 1px var(--primary) inset;
+}
+.pay-qr { display: block; margin-top: 0.5rem; max-height: 140px; border-radius: 8px; border: 1px solid var(--border); }
+
 .btn-danger { background: color-mix(in srgb, var(--danger) 85%, #000); color: #fff; }
 .btn-success { background: color-mix(in srgb, var(--success) 85%, #000); color: #fff; }
 .btn-warning { background: color-mix(in srgb, var(--warning) 88%, #000); color: #1b1206; }
