@@ -183,7 +183,37 @@ client/
 tests/api.test.js     API regression suite
 ```
 
-## 8. Testing
+## 8. Database schema and migrations
+
+The database is SQLite, created on first boot under `DATA_DIR` (`data/craftinger.db` by default).
+The authoritative schema lives in **`server/db.js`** — every table is created with
+`CREATE TABLE IF NOT EXISTS`, so a fresh install needs no manual SQL.
+
+**Tables**
+
+| Area | Tables |
+|------|--------|
+| Identity & access | `users`, `roles`, `sessions`, `password_resets`, `login_history`, `audit_logs` |
+| Catalogue & infrastructure | `plans`, `locations`, `providers`, `nodes` |
+| Commerce | `orders`, `invoices`, `payments`, `payment_methods`, `discounts` |
+| Service delivery | `services`, `service_commands`, `service_files`, `service_logs` |
+| Support & content | `tickets`, `ticket_messages`, `contact_messages`, `notifications`, `kb_articles`, `faqs`, `testimonials` |
+| Platform | `settings`, `backups`, `_migrations` |
+
+**Migrations**
+
+- Migrations are the ordered `migrations` array in `server/db.js`; each entry has an `id` and a `name`.
+- On boot `migrate()` reads the applied ids from `_migrations`, runs only the missing entries and
+  records each one with a timestamp. Existing installations upgrade in place — no manual steps.
+- To add a schema change, append a new entry with the next id. Never edit an already-applied migration.
+
+**Backups**
+
+`data/craftinger.db` is a single file, so copying it while the server is stopped backs up the whole
+database; **Owner panel → Backups** writes snapshots to `DATA_DIR/backups` instead. `DATA_DIR/uploads`
+holds payment proofs and ticket attachments and must be backed up alongside the database file.
+
+## 9. Testing
 
 `npm test` boots the server on a temporary database and asserts real behaviour: the public catalogue
 and six theme presets, registration plus session issuance, customer-only access to the dashboard API,
@@ -192,7 +222,7 @@ and super-owner login followed by publishing a theme that changes the public sit
 
 ---
 
-## 9. Security notes
+## 10. Security notes
 
 - Session tokens are signed with `SECRET_KEY` and set as HTTP-only, SameSite=Lax cookies.
 - Passwords are hashed with scrypt and a per-user salt; login attempts are throttled.
