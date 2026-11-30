@@ -326,7 +326,7 @@ test('a gifted service is created for the chosen customer and visible in their d
   assert.ok(services.every((s) => s.status), 'each service reports a real status');
 
   const gifts = listOf((await request('/api/admin/gifts', { cookie: cookie })).data, 'gifts');
-  assert.ok(gifts.some((g) => String(g.reason || '').includes('Launch promotion')), 'the gift is recorded for the owner');
+  assert.ok(gifts.some((g) => String(g.gift_reason || '').includes('Launch promotion')), 'the gift is recorded for the owner');
 });
 
 test('blue, green and purple themes plus a custom accent persist to the public site', async () => {
