@@ -6,6 +6,9 @@ RUN npm install
 COPY . .
 # The build needs dev dependencies; they are removed before the copy below.
 RUN npm run build && npm prune --omit=dev
+# Runtime state and test sources are never shipped: the server creates and seeds
+# its own database under /app/data on first boot.
+RUN rm -rf /app/data /app/tests /app/coverage /app/tmp
 FROM node:26-alpine
 # The date keys the build cache so this layer installs today's OS fixes; AppJet keeps it current on deploy.
 RUN echo "os-refresh 2026-11-30" && apk upgrade --no-cache
@@ -15,7 +18,7 @@ ENV NODE_ENV=production
 ENV PORT=3000
 EXPOSE 3000
 # IMPORTANT: your server MUST listen on 0.0.0.0 and process.env.PORT.
-RUN mkdir -p /app /home/appjet && chown -R 10001:10001 /app /home/appjet
+RUN mkdir -p /app/data /home/appjet && chown -R 10001:10001 /app /home/appjet
 ENV HOME=/home/appjet
 USER 10001:10001
 CMD ["npm","start"]
