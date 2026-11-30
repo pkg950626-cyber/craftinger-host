@@ -78,7 +78,8 @@ const P = {
 };
 
 export function Icon({ name, size = 18, className = '', style }) {
-  const d = P[name] || P.box;
+  const alias = { bolt: 'zap', sliders: 'settings', headset: 'ticket', rocket: 'sparkle', speed: 'zap', ram: 'ram' };
+  const d = P[alias[name] || name] || P.box;
   return (
     <svg
       width={size}
