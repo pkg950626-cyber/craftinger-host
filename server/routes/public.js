@@ -165,7 +165,18 @@ router.get('/payment-methods', (req, res) => {
   const rows = db
     .prepare('SELECT id, name, type, account_title, account_number, instructions, qr_image, logo FROM payment_methods WHERE enabled = 1 ORDER BY sort_order, id')
     .all();
-  res.json({ methods: rows });
+  res.json({
+    methods: rows.map((m) => ({
+      id: m.id,
+      name: m.name,
+      type: m.type,
+      accountTitle: m.account_title,
+      accountNumber: m.account_number,
+      instructions: m.instructions,
+      qrImage: m.qr_image,
+      logo: m.logo,
+    })),
+  });
 });
 
 router.post('/quote', (req, res) => {
