@@ -197,3 +197,73 @@
 }
 .quick-link:hover { border-color: var(--primary); }
 .quick-link .icon { color: var(--primary); }
+
+/* ------------------------------------------------ colourful action buttons */
+/* Admin buttons are coloured by the icon they carry, so every section (orders,
+   plans, users, gifts, ...) shares one colour language:
+   blue = general actions, green = add/approve/activate, orange = pending/edit,
+   red = delete/reject/cancel, purple = gifts/discounts/special services. */
+.app-shell .btn[data-icon] { border-radius: 10px; font-weight: 600; }
+.app-shell .btn-ghost[data-icon],
+.app-shell .btn-soft[data-icon] {
+  --btn-accent: var(--primary);
+  border-color: color-mix(in srgb, var(--btn-accent) 42%, var(--border));
+  background: color-mix(in srgb, var(--btn-accent) 13%, var(--surface));
+  color: var(--text);
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+.app-shell .btn-ghost[data-icon]:hover,
+.app-shell .btn-soft[data-icon]:hover {
+  background: color-mix(in srgb, var(--btn-accent) 26%, var(--surface));
+  border-color: var(--btn-accent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--btn-accent) 30%, transparent);
+  transform: translateY(-1px);
+  filter: none;
+}
+.app-shell .btn-ghost[data-icon] .icon,
+.app-shell .btn-soft[data-icon] .icon { color: var(--btn-accent); }
+
+/* green — add, create, approve, activate, upload */
+.app-shell .btn[data-icon="plus"],
+.app-shell .btn[data-icon="check"],
+.app-shell .btn[data-icon="play"],
+.app-shell .btn[data-icon="zap"],
+.app-shell .btn[data-icon="upload"] { --btn-accent: #16a34a; }
+
+/* orange — pending, edit, review */
+.app-shell .btn[data-icon="edit"],
+.app-shell .btn[data-icon="clock"],
+.app-shell .btn[data-icon="warning"] { --btn-accent: #ea8a0b; }
+
+/* red — delete, reject, cancel, stop */
+.app-shell .btn[data-icon="trash"],
+.app-shell .btn[data-icon="close"],
+.app-shell .btn[data-icon="ban"],
+.app-shell .btn[data-icon="stop"] { --btn-accent: #dc2626; }
+
+/* purple — gifts, discounts, special services */
+.app-shell .btn[data-icon="gift"],
+.app-shell .btn[data-icon="tag"],
+.app-shell .btn[data-icon="star"],
+.app-shell .btn[data-icon="sparkle"] { --btn-accent: #8b5cf6; }
+
+/* blue — dashboard, refresh, view, export and other general actions */
+.app-shell .btn[data-icon="dashboard"],
+.app-shell .btn[data-icon="refresh"],
+.app-shell .btn[data-icon="eye"],
+.app-shell .btn[data-icon="download"],
+.app-shell .btn[data-icon="copy"],
+.app-shell .btn[data-icon="search"],
+.app-shell .btn[data-icon="external"] { --btn-accent: #2b7fff; }
+
+/* --------------------------------------------------- sidebar icon colouring */
+.app-shell .app-link[data-icon] .icon { color: color-mix(in srgb, var(--primary) 65%, var(--accent)); }
+.app-shell .app-link[data-icon="gift"] .icon,
+.app-shell .app-link[data-icon="tag"] .icon { color: #a855f7; }
+.app-shell .app-link[data-icon="card"] .icon,
+.app-shell .app-link[data-icon="wallet"] .icon { color: #22c55e; }
+.app-shell .app-link[data-icon="palette"] .icon { color: #ec4899; }
+.app-shell .app-link[data-icon="shield"] .icon,
+.app-shell .app-link[data-icon="server"] .icon,
+.app-shell .app-link[data-icon="plug"] .icon { color: #38bdf8; }
+.app-shell .app-link.active[data-icon] .icon { color: inherit; }
