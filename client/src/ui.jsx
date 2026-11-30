@@ -74,6 +74,10 @@ const P = {
   info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13h.01M11 12h1v5h1',
   backup: 'M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4',
   panel: 'M3 4h18v16H3zM9 4v16M12 9h6M12 13h6',
+  palette: 'M12 3a9 9 0 0 0 0 18c1.2 0 2-.9 2-2s-.9-2-2-2a2 2 0 0 1 0-4h2.5a4.5 4.5 0 0 0 4.5-4.5A7.5 7.5 0 0 0 12 3Zm-3.5 5h.01M12 6.5h.01M15.5 8h.01',
+  plug: 'M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0V8Zm6 9v5',
+  list: 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
+  ban: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM5.6 5.6l12.8 12.8',
   google: 'M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3ZM12 22c2.7 0 4.9-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1a5.9 5.9 0 0 1-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22ZM6.4 14a6 6 0 0 1 0-3.8V7.6H3.1a10 10 0 0 0 0 8.9L6.4 14Zm5.6-8c1.5 0 2.8.5 3.9 1.5l2.9-2.9A10 10 0 0 0 3.1 7.6l3.3 2.6A5.9 5.9 0 0 1 12 6Z',
 };
 
@@ -178,9 +182,10 @@ export function Btn({ to, href, variant = 'ghost', size, icon, iconRight, loadin
       {iconRight ? <Icon name={iconRight} size={16} /> : null}
     </>
   );
-  if (to) return <Link to={to} className={cls} {...rest}>{inner}</Link>;
-  if (href) return <a href={href} className={cls} {...rest}>{inner}</a>;
-  return <button type="button" className={cls} disabled={loading || rest.disabled} {...rest}>{inner}</button>;
+  const iconAttr = icon ? { 'data-icon': icon } : {};
+  if (to) return <Link to={to} className={cls} {...iconAttr} {...rest}>{inner}</Link>;
+  if (href) return <a href={href} className={cls} {...iconAttr} {...rest}>{inner}</a>;
+  return <button type="button" className={cls} disabled={loading || rest.disabled} {...iconAttr} {...rest}>{inner}</button>;
 }
 
 export const Card = ({ children, className = '', hover = false, as: As = 'div', ...rest }) => (

@@ -116,6 +116,7 @@ export default function AdminApp() {
                   key={item.to}
                   to={item.to}
                   end={item.end}
+                  data-icon={item.icon}
                   className={({ isActive }) => `app-link ${isActive ? 'active' : ''}`}
                 >
                   <Icon name={item.icon} size={16} />
