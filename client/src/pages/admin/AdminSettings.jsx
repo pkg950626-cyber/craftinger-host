@@ -636,13 +636,13 @@ export function ThemePage() {
                   <div
                     className="preset-swatch"
                     style={{
-                      background: `linear-gradient(135deg, ${preset.colors.bg} 0%, ${preset.colors.surface} 55%, ${preset.colors.primary} 100%)`,
-                      borderColor: preset.colors.border,
+                      background: `linear-gradient(135deg, ${preset.colors?.bg || '#0b1224'} 0%, ${preset.colors?.surface || '#101a30'} 55%, ${preset.colors?.primary || '#2b7fff'} 100%)`,
+                      borderColor: preset.colors?.border || 'transparent',
                     }}
                   >
-                    <span style={{ background: preset.colors.primary }} />
-                    <span style={{ background: preset.colors.accent }} />
-                    <span style={{ background: preset.colors.text }} />
+                    <span style={{ background: preset.colors?.primary || '#2b7fff' }} />
+                    <span style={{ background: preset.colors?.accent || '#22d3ee' }} />
+                    <span style={{ background: preset.colors?.text || '#eaf1ff' }} />
                   </div>
                   <b>{preset.name}</b>
                   <span className="muted" style={{ fontSize: '0.76rem' }}>{preset.description}</span>
