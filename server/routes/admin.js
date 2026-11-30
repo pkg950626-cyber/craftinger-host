@@ -15,6 +15,7 @@ import { PERMISSIONS, ALL_PERMISSIONS, can, parsePermissions } from '../lib/perm
 import { hashPassword, randomToken, encryptSecret, decryptSecret, maskSecret, slugify } from '../lib/crypto.js';
 import { ADAPTER_TYPES, adapterFor, nodeConfig, integrationStatus } from '../lib/adapters.js';
 import { THEME_PRESETS, FONT_STACKS, defaultAppearance } from '../lib/theme.js';
+import { upload, publicUploadUrl } from '../lib/upload.js';
 
 const router = express.Router();
 router.use(requireAuth);
@@ -799,11 +800,18 @@ router.get('/payment-methods', requireAdmin('payments.view'), (req, res) => {
 router.post('/payment-methods', requireAdmin('payments.manage'), (req, res) => {
   const name = String(req.body.name || '').trim();
   if (name.length < 2) return fail(res, 400, 'Enter a payment method name.', 'invalid_name');
+  const accountNumber = String(req.body.account_number || '').trim();
+  const instructions = String(req.body.instructions || '').trim();
+  const enabled = bool(req.body.enabled, 1);
+  // A method customers can pick must carry the details they need to pay.
+  if (enabled && !accountNumber && !instructions) {
+    return fail(res, 400, 'Add an account number or payment instructions before enabling this method.', 'missing_details');
+  }
   const info = db
     .prepare('INSERT INTO payment_methods (name, type, account_title, account_number, instructions, qr_image, logo, enabled, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(name, String(req.body.type || 'manual'), String(req.body.account_title || ''), String(req.body.account_number || ''),
-      String(req.body.instructions || ''), String(req.body.qr_image || ''), String(req.body.logo || ''),
-      bool(req.body.enabled, 1), Math.round(number(req.body.sort_order)));
+    .run(name, String(req.body.type || 'manual'), String(req.body.account_title || ''), accountNumber,
+      instructions, String(req.body.qr_image || ''), String(req.body.logo || ''),
+      enabled, Math.round(number(req.body.sort_order)));
   log(req, 'payment_method.create', 'payment_method', info.lastInsertRowid, { name });
   res.status(201).json({ ok: true, id: Number(info.lastInsertRowid) });
 });
@@ -812,11 +820,23 @@ router.put('/payment-methods/:id', requireAdmin('payments.manage'), (req, res) =
   const id = Number(req.params.id);
   const row = db.prepare('SELECT * FROM payment_methods WHERE id = ?').get(id);
   if (!row) return fail(res, 404, 'Payment method not found.', 'not_found');
+  const next = {
+    name: String(req.body.name ?? row.name),
+    type: String(req.body.type ?? row.type),
+    account_title: String(req.body.account_title ?? row.account_title),
+    account_number: String(req.body.account_number ?? row.account_number).trim(),
+    instructions: String(req.body.instructions ?? row.instructions).trim(),
+    qr_image: String(req.body.qr_image ?? row.qr_image),
+    logo: String(req.body.logo ?? row.logo),
+    enabled: bool(req.body.enabled, row.enabled),
+    sort_order: Math.round(number(req.body.sort_order, row.sort_order)),
+  };
+  if (next.enabled && !next.account_number && !next.instructions) {
+    return fail(res, 400, 'Add an account number or payment instructions before enabling this method.', 'missing_details');
+  }
   db.prepare('UPDATE payment_methods SET name = ?, type = ?, account_title = ?, account_number = ?, instructions = ?, qr_image = ?, logo = ?, enabled = ?, sort_order = ? WHERE id = ?').run(
-    String(req.body.name ?? row.name), String(req.body.type ?? row.type), String(req.body.account_title ?? row.account_title),
-    String(req.body.account_number ?? row.account_number), String(req.body.instructions ?? row.instructions),
-    String(req.body.qr_image ?? row.qr_image), String(req.body.logo ?? row.logo), bool(req.body.enabled, row.enabled),
-    Math.round(number(req.body.sort_order, row.sort_order)), id,
+    next.name, next.type, next.account_title, next.account_number, next.instructions,
+    next.qr_image, next.logo, next.enabled, next.sort_order, id,
   );
   log(req, 'payment_method.update', 'payment_method', id, {});
   res.json({ ok: true });
@@ -832,6 +852,17 @@ router.delete('/payment-methods/:id', requireAdmin('payments.manage'), (req, res
   db.prepare('DELETE FROM payment_methods WHERE id = ?').run(id);
   log(req, 'payment_method.delete', 'payment_method', id, {});
   res.json({ ok: true });
+});
+
+/* ------------------------------------------------------------------ uploads */
+
+// QR codes, payment logos and content images. Files are stored on the server and
+// only the resulting URL is returned, so no binary data or secret enters the client.
+router.post('/uploads', requireAdmin('payments.manage'), upload.single('file'), (req, res) => {
+  if (!req.file) return fail(res, 400, 'Choose an image file to upload.', 'no_file');
+  const url = publicUploadUrl(req.file.filename);
+  log(req, 'upload.create', 'upload', req.file.filename, { size: req.file.size, url });
+  res.status(201).json({ ok: true, url, filename: req.file.filename });
 });
 
 /* ------------------------------------------------------------------- invoices */
