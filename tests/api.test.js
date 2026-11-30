@@ -59,7 +59,7 @@ before(async () => {
     },
     stdio: 'pipe',
   });
-  child.stdio.stderr.on('data', (chunk) => process.stderr.write(`[server] ${chunk}`));
+  child.stderr.on('data', (chunk) => process.stderr.write(`[server] ${chunk}`));
   await waitForServer();
 });
 
