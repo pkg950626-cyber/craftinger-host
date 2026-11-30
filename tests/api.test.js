@@ -65,7 +65,7 @@ before(async () => {
 
 after(() => {
   if (child) child.kill('SIGTERM');
-  fs.rmtSync(dataDir, { recursive: true, force: true });
+  fs.rmSync(dataDir, { recursive: true, force: true });
 });
 
 test('public site exposes branding, six themes and real catalogue data', async () => {
