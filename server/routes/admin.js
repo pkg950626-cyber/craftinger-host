@@ -981,14 +981,14 @@ router.post('/gifts', requireAdmin('gifts.manage'), (req, res) => {
     os_options: JSON.parse(plan.os_options || '[]'),
     location_name: location?.name || '',
   };
-  const number = nextNumber('ORD', 'orders', 'number');
+  const orderNumber = nextNumber('ORD', 'orders', 'number');
   const info = db
     .prepare(
       `INSERT INTO orders (number, user_id, plan_id, plan_snapshot, kind, billing_cycle, quantity, unit_price, subtotal, total,
         currency, status, is_gift, gift_reason, created_by, provision_state, approved_at, notes)
        VALUES (?, ?, ?, ?, ?, ?, 1, 0, 0, 0, ?, 'active', 1, ?, ?, 'manual', datetime('now'), ?)`,
     )
-    .run(number, userId, plan.id, JSON.stringify(snapshot), plan.category, cycle,
+    .run(orderNumber, userId, plan.id, JSON.stringify(snapshot), plan.category, cycle,
       getSetting('general', {}).currency || 'USD', reason, req.user.id, `Gift service for ${days} days.`);
   const orderId = Number(info.lastInsertRowid);
   const expires = new Date(Date.now() + days * 864e5).toISOString().slice(0, 19).replace('T', ' ');
@@ -997,7 +997,7 @@ router.post('/gifts', requireAdmin('gifts.manage'), (req, res) => {
       `INSERT INTO services (user_id, order_id, plan_id, kind, name, status, location_id, specs, game_config, expires_at, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, 'active', ?, ?, '{}', ?, datetime('now'), datetime('now'))`,
     )
-    .run(userId, orderId, plan.id, plan.category, `${plan.name} — gift ${number}`, plan.location_id ?? null,
+    .run(userId, orderId, plan.id, plan.category, `${plan.name} — gift ${orderNumber}`, plan.location_id ?? null,
       JSON.stringify({
         ram_mb: plan.ram_mb, cpu_cores: plan.cpu_cores, storage_gb: plan.storage_gb, storage_type: plan.storage_type,
         bandwidth_tb: plan.bandwidth_tb, network_speed: plan.network_speed, player_slots: plan.player_slots,
