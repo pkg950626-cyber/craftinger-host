@@ -224,13 +224,13 @@ test('a payment method cannot be enabled without account details, and enabled on
   assert.equal(method.qrImage, '/uploads/qr-regression.png');
   assert.ok(!methods.some((m) => m.name === 'Easypaisa Incomplete'), 'incomplete methods never reach checkout');
 
-  // Re-enabling an existing method with the details cleared is refused too.
+  // Re-enabling an existing method with every detail cleared is refused too.
   const cleared = await request(`/api/admin/payment-methods/${method.id}`, {
     method: 'PUT',
     cookie,
-    body: { ...method, account_number: '', enabled: true },
+    body: { ...method, account_number: '', instructions: '', enabled: true },
   });
-  assert.equal(cleared.status, 400, 'clearing the account number while enabled is rejected');
+  assert.equal(cleared.status, 400, 'clearing the account number and instructions while enabled is rejected');
 });
 
 test('payment proof is verified by the owner before the order becomes approved', async () => {
