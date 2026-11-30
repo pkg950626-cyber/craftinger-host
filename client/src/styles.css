@@ -572,6 +572,20 @@ table.table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-wi
 .bar { height: 8px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; border: 1px solid var(--border); }
 .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); }
 
+/* ---------- toasts ---------- */
+.toast-stack { position: fixed; right: 1rem; bottom: 1rem; z-index: 400; display: grid; gap: 0.5rem; width: min(360px, calc(100vw - 2rem)); }
+.toast {
+  display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface);
+  box-shadow: var(--shadow); font-size: 0.86rem; animation: toastIn 0.22s ease both;
+}
+.toast-success { border-color: color-mix(in srgb, var(--success) 50%, transparent); }
+.toast-success svg { color: var(--success); }
+.toast-error { border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
+.toast-error svg { color: var(--danger); }
+.toast-info svg { color: var(--primary); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
 /* ---------- animations ---------- */
 @media (prefers-reduced-motion: no-preference) {
   html[data-anim='on'] .fade-up { animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
