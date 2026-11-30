@@ -173,16 +173,55 @@ export function useApi(path, deps = []) {
 }
 
 /* ------------------------------------------------------------------ atoms */
-export function Btn({ to, href, variant = 'ghost', size, icon, iconRight, loading, children, className = '', ...rest }) {
-  const cls = ['btn', `btn-${variant}`, size ? `btn-${size}` : '', className].filter(Boolean).join(' ');
+const TONE_VARIANT = {
+  info: 'info', blue: 'info',
+  success: 'success', green: 'success',
+  warning: 'warning', orange: 'warning',
+  danger: 'danger', red: 'danger',
+  purple: 'purple', primary: 'primary',
+};
+
+const ICON_HINTS = [
+  [/^(add|create|new|approve|activate|enable|invite|assign)\b/i, 'plus'],
+  [/^(save|confirm|apply|publish|submit)\b/i, 'check'],
+  [/^(edit|update|modify)\b/i, 'edit'],
+  [/^(delete|remove|destroy)\b/i, 'trash'],
+  [/^(reject|cancel|revoke|suspend|disable|deactivate)\b/i, 'ban'],
+  [/^(gift|give|free)\b/i, 'gift'],
+  [/^(discount|coupon|promo)\b/i, 'tag'],
+  [/^(refresh|reload|sync|retry)\b/i, 'refresh'],
+  [/^(view|details|inspect|preview)\b/i, 'eye'],
+  [/^(download|export|backup)\b/i, 'download'],
+  [/^(upload|import|restore)\b/i, 'upload'],
+  [/^(start|power on)\b/i, 'play'],
+  [/^(stop|shut down|power off)\b/i, 'stop'],
+  [/^(dashboard|overview)\b/i, 'dashboard'],
+  [/^(search|filter)\b/i, 'search'],
+  [/^(copy|duplicate|clone)\b/i, 'copy'],
+  [/^(open|visit|manage|console)\b/i, 'external'],
+  [/^(test|connect|verify)\b/i, 'plug'],
+];
+
+function inferIcon(children) {
+  if (typeof children !== 'string') return null;
+  const label = children.trim();
+  if (!label || label.length > 30) return null;
+  for (const [re, icon] of ICON_HINTS) if (re.test(label)) return icon;
+  return null;
+}
+
+export function Btn({ to, href, variant, tone, size, icon, iconRight, loading, children, className = '', ...rest }) {
+  const resolvedVariant = variant || TONE_VARIANT[tone] || 'ghost';
+  const resolvedIcon = icon || inferIcon(children);
+  const cls = ['btn', `btn-${resolvedVariant}`, size ? `btn-${size}` : '', className].filter(Boolean).join(' ');
   const inner = (
     <>
-      {loading ? <span className="spinner" style={{ width: 14, height: 14 }} /> : icon ? <Icon name={icon} size={16} /> : null}
+      {loading ? <span className="spinner" style={{ width: 14, height: 14 }} /> : resolvedIcon ? <Icon name={resolvedIcon} size={16} /> : null}
       {children}
       {iconRight ? <Icon name={iconRight} size={16} /> : null}
     </>
   );
-  const iconAttr = icon ? { 'data-icon': icon } : {};
+  const iconAttr = resolvedIcon ? { 'data-icon': resolvedIcon } : {};
   if (to) return <Link to={to} className={cls} {...iconAttr} {...rest}>{inner}</Link>;
   if (href) return <a href={href} className={cls} {...iconAttr} {...rest}>{inner}</a>;
   return <button type="button" className={cls} disabled={loading || rest.disabled} {...iconAttr} {...rest}>{inner}</button>;
