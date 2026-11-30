@@ -1,4 +1,4 @@
-import Database from 'better-sqlite3';
+import Database from './lib/sqlite.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -11,7 +11,6 @@ fs.mkdirSync(BACKUP_DIR, { recursive: true });
 
 const DB_FILE = process.env.DB_FILE || path.join(DATA_DIR, 'craftinger.db');
 const db = new Database(DB_FILE);
-db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
 const migrations = [

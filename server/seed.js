@@ -142,22 +142,37 @@ function seedCatalog() {
       `INSERT INTO plans (category, game_slug, game_name, name, slug, description, price_monthly, price_yearly, setup_fee,
         discount_percent, ram_mb, cpu_cores, cpu_desc, storage_gb, storage_type, bandwidth_tb, network_speed, player_slots,
         ipv4_count, os_options, location_id, stock, featured, active, sort_order)
-       VALUES (@category, @game_slug, @game_name, @name, @slug, @description, @price_monthly, @price_yearly, @setup_fee,
-        @discount_percent, @ram_mb, @cpu_cores, @cpu_desc, @storage_gb, @storage_type, @bandwidth_tb, @network_speed, @player_slots,
-        @ipv4_count, @os_options, @location_id, @stock, @featured, @active, @sort_order)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
     PLANS.forEach((p, index) => {
       const loc = locations[index % Math.max(locations.length, 1)];
-      insert.run({
-        ...p,
-        os_options: JSON.stringify(p.os_options || []),
-        location_id: loc ? loc.id : null,
-        cpu_cores: p.cpu_cores ?? null,
-        ram_mb: p.ram_mb ?? null,
-        storage_gb: p.storage_gb ?? null,
-        bandwidth_tb: p.bandwidth_tb ?? null,
-        player_slots: p.player_slots ?? null,
-      });
+      insert.run(
+        p.category,
+        p.game_slug || '',
+        p.game_name || '',
+        p.name,
+        p.slug,
+        p.description || '',
+        p.price_monthly ?? 0,
+        p.price_yearly ?? 0,
+        p.setup_fee ?? 0,
+        p.discount_percent ?? 0,
+        p.ram_mb ?? null,
+        p.cpu_cores ?? null,
+        p.cpu_desc || '',
+        p.storage_gb ?? null,
+        p.storage_type || 'NVMe',
+        p.bandwidth_tb ?? null,
+        p.network_speed || '',
+        p.player_slots ?? null,
+        p.ipv4_count ?? 1,
+        JSON.stringify(p.os_options || []),
+        loc ? loc.id : null,
+        p.stock ?? null,
+        p.featured ?? 0,
+        p.active ?? 1,
+        p.sort_order ?? index + 1,
+      );
     });
   }
   if (db.prepare('SELECT COUNT(*) AS c FROM payment_methods').get().c === 0) {
