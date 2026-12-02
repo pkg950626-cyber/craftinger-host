@@ -1,129 +1,111 @@
 import React, { useEffect, useRef } from 'react';
+import { useSite } from '../site.jsx';
+import './background.css';
 
 /**
- * Live animated background: a slow drifting particle field with linking
- * lines plus three CSS light orbs (violet / purple / blue).
- *
- * It is purely decorative:
- *  - fixed behind all content, pointer-events: none
- *  - pauses when the tab is hidden
- *  - honours prefers-reduced-motion and the owner "animations" theme switch
+ * Lightweight layered background:
+ *  - three CSS-animated light orbs (GPU transform/opacity only, no JS cost)
+ *  - one canvas particle field throttled to ~30fps, paused when the tab is hidden
+ *  - fully disabled for `prefers-reduced-motion` or when the owner turns
+ *    animations/background effects off in Theme & Appearance.
  */
+const HUES = ['139, 92, 246', '34, 211, 238', '168, 85, 247'];
+
 export default function AnimatedBackground() {
+  const site = useSite() || {};
+  const appearance = site.appearance || (site.site && site.site.appearance) || {};
+  const effect = appearance.backgroundEffect || appearance.background || 'particles';
+  const animationsOn = appearance.animations !== false;
+  const enabled = animationsOn && effect !== 'none';
+  const strength = effect === 'subtle' ? 0.5 : 1;
   const canvasRef = useRef(null);
 
   useEffect(() => {
+    if (!enabled) return undefined;
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    const disabled = document.documentElement.dataset.anim === 'off';
-    if (reduce || disabled) {
-      canvas.style.display = 'none';
-      return undefined;
-    }
-
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return undefined;
 
-    const COLORS = ['#a855f7', '#7c3aed', '#3b82f6', '#22d3ee'];
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
+    let w = 0;
+    let h = 0;
     let raf = 0;
-    let particles = [];
+    let last = 0;
+    let visible = !document.hidden;
+    const particles = [];
 
-    const build = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      // Density scales with the viewport but stays capped so phones stay smooth.
-      const count = Math.min(96, Math.max(28, Math.round((width * height) / 26000)));
-      particles = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: (Math.random() - 0.5) * 0.22,
-        r: Math.random() * 1.7 + 0.7,
-        color: COLORS[Math.floor(Math.random() * COLORS.length)],
-      }));
+    const seed = () => {
+      particles.length = 0;
+      const count = Math.round((window.innerWidth < 760 ? 12 : 24) * strength);
+      for (let i = 0; i < count; i += 1) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 0.7 + Math.random() * 1.9,
+          vx: (Math.random() - 0.5) * 0.22,
+          vy: (Math.random() - 0.5) * 0.22,
+          a: 0.18 + Math.random() * 0.42,
+          c: HUES[i % HUES.length],
+        });
+      }
     };
 
-    const draw = () => {
-      ctx.clearRect(0, 0, width, height);
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      seed();
+    };
 
-      for (let i = 0; i < particles.length; i += 1) {
-        const p = particles[i];
+    const tick = (t) => {
+      raf = requestAnimationFrame(tick);
+      if (!visible || t - last < 34) return;
+      last = t;
+      ctx.clearRect(0, 0, w, h);
+      for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
-        if (p.x < -20) p.x = width + 20;
-        if (p.x > width + 20) p.x = -20;
-        if (p.y < -20) p.y = height + 20;
-        if (p.y > height + 20) p.y = -20;
-
+        if (p.x < -8) p.x = w + 8;
+        if (p.x > w + 8) p.x = -8;
+        if (p.y < -8) p.y = h + 8;
+        if (p.y > h + 8) p.y = -8;
+        ctx.globalAlpha = p.a;
+        ctx.fillStyle = `rgb(${p.c})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = 0.55;
         ctx.fill();
-
-        for (let j = i + 1; j < particles.length; j += 1) {
-          const q = particles[j];
-          const dx = p.x - q.x;
-          const dy = p.y - q.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 132) {
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = p.color;
-            ctx.globalAlpha = (1 - dist / 132) * 0.16;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
-        }
       }
       ctx.globalAlpha = 1;
-      raf = window.requestAnimationFrame(draw);
     };
 
-    const start = () => {
-      if (!raf) raf = window.requestAnimationFrame(draw);
-    };
-    const stop = () => {
-      if (raf) {
-        window.cancelAnimationFrame(raf);
-        raf = 0;
-      }
-    };
-    const onVisibility = () => (document.hidden ? stop() : start());
-    const onResize = () => {
-      build();
-    };
+    const onVisibility = () => { visible = !document.hidden; };
 
-    build();
-    start();
-    window.addEventListener('resize', onResize);
+    resize();
+    raf = requestAnimationFrame(tick);
+    window.addEventListener('resize', resize, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
-      stop();
-      window.removeEventListener('resize', onResize);
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, []);
+  }, [enabled, strength]);
 
   return (
-    <div className="bg-scene" aria-hidden="true">
-      <div className="bg-orb bg-orb-violet" />
-      <div className="bg-orb bg-orb-purple" />
-      <div className="bg-orb bg-orb-blue" />
-      <div className="bg-grid" />
-      <canvas ref={canvasRef} className="bg-canvas" />
+    <div className={`bg-root${enabled ? '' : ' bg-static'}`} aria-hidden="true">
+      <span className="bg-orb orb-1" />
+      <span className="bg-orb orb-2" />
+      <span className="bg-orb orb-3" />
+      <span className="bg-grid" />
+      {enabled ? <canvas ref={canvasRef} className="bg-canvas" /> : null}
     </div>
   );
 }
