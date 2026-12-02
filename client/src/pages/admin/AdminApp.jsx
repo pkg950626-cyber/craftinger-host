@@ -166,6 +166,8 @@ export default function AdminApp() {
             <Route path="discounts" element={<DiscountsPage />} />
             <Route path="gifts" element={<GiftsPage />} />
             <Route path="tickets" element={<TicketsPage />} />
+            {/* Deep links from ticket notifications: /admin/tickets/:id */}
+            <Route path="tickets/:id" element={<TicketsPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="content" element={<ContentPage />} />
             <Route path="settings" element={<SettingsPage />} />
