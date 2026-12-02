@@ -3,7 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useSite } from '../site.jsx';
 import { money, ram } from '../api.js';
 import { useApi, Card, Btn, Icon, SectionHead, Badge, Empty, Loading, Alert, Tabs } from '../ui.jsx';
-import PlanCard, { GameTile, specLines } from '../components/PlanCard.jsx';
+import PlanCard, { specLines } from '../components/PlanCard.jsx';
+import { GameCard } from '../components/GameCard.jsx';
+import { mergeGames } from '../games.js';
 
 function usePlans(category, game) {
   const q = useApi(`/public/plans?category=${category}`);
@@ -45,8 +47,8 @@ export function GameHosting() {
         </div>
 
         {games.length > 0 ? (
-          <div className="grid grid-3 mb-2">
-            {games.slice(0, 6).map((g) => <GameTile key={g.slug} game={g} />)}
+          <div className="game-grid mb-2">
+            {mergeGames(games).slice(0, 6).map((g, i) => <GameCard key={g.slug} game={g} priority={i < 3} />)}
           </div>
         ) : null}
 

@@ -60,6 +60,7 @@ export function ContentPage() {
       if (row) await api(`/admin/content/${kind}/${row.id}`, { method: 'PUT', body: values });
       else await api(`/admin/content/${kind}`, { method: 'POST', body: values });
       toast.success('Content saved and published to the website.');
+      window.dispatchEvent(new CustomEvent('craftinger:site-updated'));
       setModal(null);
       await reload();
     } catch (err) {
@@ -278,6 +279,7 @@ export function SettingsPage() {
       if (tab === 'integrations' && body.smtp && !body.smtp.pass) delete body.smtp.pass;
       await api(`/admin/settings/${tab}`, { method: 'PUT', body });
       toast.success('Settings saved and applied to the live website.');
+      window.dispatchEvent(new CustomEvent('craftinger:site-updated'));
       await load();
     } catch (err) {
       toast.error(err.message);
@@ -585,6 +587,7 @@ export function ThemePage() {
     try {
       await api('/admin/theme', { method: 'PUT', body: appearance });
       toast.success('Theme published. The live website is updated.');
+      window.dispatchEvent(new CustomEvent('craftinger:site-updated'));
       await load();
       if (refresh) await refresh();
     } catch (err) {
@@ -619,7 +622,7 @@ export function ThemePage() {
       <PageHeader
         title="Theme & appearance"
         sub="Pick a premium preset or build a custom theme. Saving publishes it to the live site immediately."
-        actions={<><Btn icon="refresh" onClick={load}>Reset to saved</Btn><Btn variant="primary" icon="save" onClick={save} loading={busy}>Save & publish</Btn></>}
+        actions={<><Btn icon="eye" to="/admin/preview">Live preview</Btn><Btn icon="refresh" onClick={load}>Reset to saved</Btn><Btn variant="primary" icon="save" onClick={save} loading={busy}>Save & publish</Btn></>}
       />
 
       <div className="theme-layout">

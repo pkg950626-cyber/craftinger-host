@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { useSite } from '../site.jsx';
 import { money } from '../api.js';
 import { useApi, Card, Btn, Icon, SectionHead, Badge, Empty } from '../ui.jsx';
-import PlanCard, { GameTile } from '../components/PlanCard.jsx';
+import PlanCard from '../components/PlanCard.jsx';
+import { GameCard } from '../components/GameCard.jsx';
+import { mergeGames } from '../games.js';
 
 const FALLBACK_WHY = [
   { icon: 'bolt', title: 'Hardware that keeps up', text: 'High clock-speed CPUs and NVMe storage so ticks stay stable when your world fills up.' },
@@ -133,8 +135,8 @@ export default function Home() {
               <Empty title="No game plans published yet">The owner can add game hosting plans from the owner panel.</Empty>
             ) : (
               <>
-                <div className="grid grid-3">
-                  {games.slice(0, 6).map((g) => <GameTile key={g.slug} game={g} />)}
+                <div className="game-grid">
+                  {mergeGames(games).slice(0, 6).map((g, i) => <GameCard key={g.slug} game={g} priority={i < 3} />)}
                 </div>
                 {byCategory.game.length ? (
                   <div className="plan-grid mt-3">
