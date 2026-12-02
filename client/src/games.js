@@ -134,8 +134,34 @@ export function gameMeta(slug) {
   return BY_SLUG.get(String(slug || '')) || null;
 }
 
-/** Unique, locally hosted artwork for each supported game. */
+/**
+ * Artwork per supported game.
+ *
+ * Steam games use the publisher's official capsule artwork, downloaded once into
+ * client/public/games/art by scripts/fetch-game-art.mjs and served locally (no
+ * hotlinking, no broken third-party URLs). Games without official artwork yet
+ * fall back to the unique local SVG illustration in client/public/games.
+ */
+const ART_EXT = {
+  'counter-strike-1-6': 'jpg',
+  'counter-strike-2': 'jpg',
+  rust: 'jpg',
+  ark: 'jpg',
+  terraria: 'jpg',
+  valheim: 'jpg',
+  palworld: 'jpg',
+  'team-fortress-2': 'jpg',
+  'garrys-mod': 'jpg',
+};
+
+/** Primary artwork URL for a game slug. */
 export function gameArt(slug) {
+  const ext = ART_EXT[slug];
+  return ext ? `/games/art/${slug}.${ext}` : `/games/${slug}.svg`;
+}
+
+/** Fallback used when the primary artwork cannot be decoded or fetched. */
+export function gameArtFallback(slug) {
   return `/games/${slug}.svg`;
 }
 

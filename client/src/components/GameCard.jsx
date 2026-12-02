@@ -1,30 +1,38 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { money } from '../api.js';
 import { Icon } from '../ui.jsx';
-import { gameArt } from '../games.js';
+import { gameArt, gameArtFallback } from '../games.js';
 import '../games.css';
 
 /**
  * Premium marketplace card for one supported game.
- * Artwork is a local SVG (1200x750) so it is tiny, sharp and never 404s.
+ * Real publisher artwork is served locally from /games/art; if a file is missing
+ * or fails to decode, the card swaps to the game's own SVG illustration rather
+ * than showing a broken image.
  */
 export function GameCard({ game, priority = false }) {
   const detailHref = `/games/${game.slug}`;
   const available = Boolean(game.available);
+  const [broken, setBroken] = useState(false);
+
+  const src = broken ? gameArtFallback(game.slug) : gameArt(game.slug);
 
   return (
     <article className="game-card">
       <div className="game-art-wrap">
         <img
           className="game-art"
-          src={gameArt(game.slug)}
+          src={src}
           alt={`${game.name} server hosting`}
-          width="1200"
-          height="750"
+          width="616"
+          height="353"
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
           fetchPriority={priority ? 'high' : 'auto'}
+          onError={() => {
+            if (!broken) setBroken(true);
+          }}
         />
       </div>
 
