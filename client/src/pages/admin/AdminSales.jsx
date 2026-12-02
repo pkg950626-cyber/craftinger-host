@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useSite } from '../../site.jsx';
 import { api, money, date, label } from '../../api.js';
 import {
@@ -751,14 +751,26 @@ export function GiftsPage() {
 
 export function TicketsPage() {
   const toast = useToast();
+  const { id: routeId } = useParams();
   const { rows, loading, error, reload } = useRows('/admin/tickets');
   const [status, setStatus] = useState('');
+  const [priority, setPriority] = useState('');
+  const [search, setSearch] = useState('');
   const [active, setActive] = useState(null);
   const [detail, setDetail] = useState(null);
   const [reply, setReply] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const filtered = status ? rows.filter((t) => t.status === status) : rows;
+  const filtered = rows.filter((t) => {
+    if (status && t.status !== status) return false;
+    if (priority && t.priority !== priority) return false;
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      const haystack = `${t.subject || ''} ${t.number || ''} ${t.email || ''} ${t.name || ''}`.toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+    return true;
+  });
 
   const open = async (id) => {
     setActive(id);
@@ -770,6 +782,15 @@ export function TicketsPage() {
       setActive(null);
     }
   };
+
+  // Open the conversation directly when arriving from a notification deep link
+  // (/admin/tickets/:id) instead of showing an empty panel.
+  useEffect(() => {
+    if (!routeId) return;
+    const id = Number(routeId);
+    if (Number.isFinite(id) && id > 0 && id !== active) open(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routeId]);
 
   const sendReply = async () => {
     setBusy(true);
@@ -801,11 +822,22 @@ export function TicketsPage() {
     <>
       <PageHeader title="Support inbox" sub="Every customer ticket, with full conversation history." />
       <Toolbar>
-        <Select value={status} onChange={(e) => setStatus(e.target.value)} style={{ maxWidth: 200 }}>
-          <option value="">All tickets</option>
+        <Select value={status} onChange={(e) => setStatus(e.target.value)} style={{ maxWidth: 180 }} aria-label="Filter by status">
+          <option value="">All statuses</option>
           {['open', 'pending', 'answered', 'closed'].map((s) => <option key={s} value={s}>{label(s)}</option>)}
         </Select>
-        <span className="muted" style={{ fontSize: '0.8rem' }}>{filtered.length} tickets</span>
+        <Select value={priority} onChange={(e) => setPriority(e.target.value)} style={{ maxWidth: 180 }} aria-label="Filter by priority">
+          <option value="">All priorities</option>
+          {['urgent', 'high', 'normal', 'low'].map((p) => <option key={p} value={p}>{label(p)}</option>)}
+        </Select>
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search subject, ticket ID or customer"
+          style={{ maxWidth: 300 }}
+          aria-label="Search tickets"
+        />
+        <span className="muted" style={{ fontSize: '0.8rem' }}>{filtered.length} of {rows.length} tickets</span>
       </Toolbar>
 
       <div className="ticket-split">
@@ -830,6 +862,7 @@ export function TicketsPage() {
               <div className="muted" style={{ fontSize: '0.72rem' }}>
                 {label(t.priority)} priority · updated {date(t.updated_at, true)}
               </div>
+              {t.last_message ? <div className="ticket-snippet">{t.last_message}</div> : null}
             </button>
           ))}
         </div>

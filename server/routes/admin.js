@@ -1071,7 +1071,8 @@ router.get('/tickets', requireAdmin('tickets.view'), (req, res) => {
   res.json({
     tickets: db
       .prepare(
-        `SELECT t.*, u.email, (SELECT COUNT(*) FROM ticket_messages m WHERE m.ticket_id = t.id) AS message_count
+        `SELECT t.*, u.email, u.name, (SELECT COUNT(*) FROM ticket_messages m WHERE m.ticket_id = t.id) AS message_count,
+                (SELECT m.body FROM ticket_messages m WHERE m.ticket_id = t.id ORDER BY m.id DESC LIMIT 1) AS last_message
          FROM tickets t LEFT JOIN users u ON u.id = t.user_id ${status ? 'WHERE t.status = ?' : ''} ORDER BY t.updated_at DESC`,
       )
       .all(...(status ? [status] : [])),
