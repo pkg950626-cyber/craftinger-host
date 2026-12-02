@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Garrys Mod sandbox physics artwork">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#2a1a3d"/><stop offset="1" stop-color="#0a0612"/></linearGradient>
+<radialGradient id="glow" cx="0.72" cy="0.22" r="0.68"><stop offset="0" stop-color="#9d7bff" stop-opacity="0.55"/><stop offset="1" stop-color="#9d7bff" stop-opacity="0"/></radialGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#221436"/><stop offset="1" stop-color="#06040b"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060d" stop-opacity="0"/><stop offset="1" stop-color="#05060d" stop-opacity="0.86"/></linearGradient>
+<radialGradient id="vig" cx="0.5" cy="0.42" r="0.78"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient>
+</defs>
+<rect width="1200" height="750" fill="url(#sky)"/>
+<rect width="1200" height="750" fill="url(#glow)"/>
+<rect y="470" width="1200" height="280" fill="url(#floor)"/>
+<g stroke="#c9b0ff" stroke-opacity="0.16" stroke-width="1"><line x1="0" y1="470" x2="1200" y2="470"/><line x1="0" y1="474.6" x2="1200" y2="474.6"/><line x1="0" y1="488.4" x2="1200" y2="488.4"/><line x1="0" y1="511.4" x2="1200" y2="511.4"/><line x1="0" y1="543.6" x2="1200" y2="543.6"/><line x1="0" y1="585" x2="1200" y2="585"/><line x1="0" y1="635.6" x2="1200" y2="635.6"/><line x1="0" y1="695.4" x2="1200" y2="695.4"/><line x1="0" y1="764.4" x2="1200" y2="764.4"/><line x1="232" y1="470" x2="-920" y2="750"/><line x1="278" y1="470" x2="-730" y2="750"/><line x1="324" y1="470" x2="-540" y2="750"/><line x1="370" y1="470" x2="-350" y2="750"/><line x1="416" y1="470" x2="-160" y2="750"/><line x1="462" y1="470" x2="30" y2="750"/><line x1="508" y1="470" x2="220" y2="750"/><line x1="554" y1="470" x2="410" y2="750"/><line x1="600" y1="470" x2="600" y2="750"/><line x1="646" y1="470" x2="790" y2="750"/><line x1="692" y1="470" x2="980" y2="750"/><line x1="738" y1="470" x2="1170" y2="750"/><line x1="784" y1="470" x2="1360" y2="750"/><line x1="830" y1="470" x2="1550" y2="750"/><line x1="876" y1="470" x2="1740" y2="750"/><line x1="922" y1="470" x2="1930" y2="750"/><line x1="968" y1="470" x2="2120" y2="750"/></g>
+
+      <g opacity="0.5">
+        <circle cx="300" cy="280" r="150" fill="#ff8a3d" opacity="0.25"/>
+        <circle cx="900" cy="300" r="150" fill="#4f9dff" opacity="0.25"/>
+      </g>
+      <g>
+    <polygon points="330,290 410,330 330,370 250,330" fill="#b78cff"/>
+    <polygon points="250,330 330,370 330,442 250,402" fill="#6a4bb0"/>
+    <polygon points="410,330 330,370 330,442 410,402" fill="#8b64d8"/>
+  </g>
+      <g>
+    <polygon points="880,265 950,300 880,335 810,300" fill="#7fb2ff"/>
+    <polygon points="810,300 880,335 880,398 810,363" fill="#3f63a8"/>
+    <polygon points="950,300 880,335 880,398 950,363" fill="#5b86cc"/>
+  </g>
+      <g>
+    <polygon points="600,352 696,400 600,448 504,400" fill="#ffb87a"/>
+    <polygon points="504,400 600,448 600,534.4 504,486.4" fill="#a86a3a"/>
+    <polygon points="696,400 600,448 600,534.4 696,486.4" fill="#d08a52"/>
+  </g>
+      <g>
+    <polygon points="760,443 814,470 760,497 706,470" fill="#9d7bff"/>
+    <polygon points="706,470 760,497 760,545.6 706,518.6" fill="#5b3fa0"/>
+    <polygon points="814,470 760,497 760,545.6 814,518.6" fill="#7c5ac4"/>
+  </g>
+      <g stroke="#ffffff" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="10 12" fill="none">
+        <path d="M410 330c70-40 170-30 240 20"/>
+        <path d="M700 470c60 10 100-20 130-70"/>
+      </g>
+      <g fill="#ffffff" opacity="0.5">
+        <rect x="150" y="150" width="10" height="10"/><rect x="1010" y="180" width="8" height="8"/><rect x="540" y="140" width="7" height="7"/>
+      </g>
+<rect width="1200" height="750" fill="url(#fade)"/>
+<rect width="1200" height="750" fill="url(#vig)"/>
+</svg>

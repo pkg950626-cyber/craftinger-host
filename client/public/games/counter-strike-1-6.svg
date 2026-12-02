@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Counter-Strike 1.6 desert map artwork">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#4a3a24"/><stop offset="1" stop-color="#150f0a"/></linearGradient>
+<radialGradient id="glow" cx="0.72" cy="0.22" r="0.68"><stop offset="0" stop-color="#e8b563" stop-opacity="0.55"/><stop offset="1" stop-color="#e8b563" stop-opacity="0"/></radialGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2c1a"/><stop offset="1" stop-color="#0b0805"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060d" stop-opacity="0"/><stop offset="1" stop-color="#05060d" stop-opacity="0.86"/></linearGradient>
+<radialGradient id="vig" cx="0.5" cy="0.42" r="0.78"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient>
+</defs>
+<rect width="1200" height="750" fill="url(#sky)"/>
+<rect width="1200" height="750" fill="url(#glow)"/>
+<rect y="470" width="1200" height="280" fill="url(#floor)"/>
+<g stroke="#ffd79a" stroke-opacity="0.16" stroke-width="1"><line x1="0" y1="470" x2="1200" y2="470"/><line x1="0" y1="474.6" x2="1200" y2="474.6"/><line x1="0" y1="488.4" x2="1200" y2="488.4"/><line x1="0" y1="511.4" x2="1200" y2="511.4"/><line x1="0" y1="543.6" x2="1200" y2="543.6"/><line x1="0" y1="585" x2="1200" y2="585"/><line x1="0" y1="635.6" x2="1200" y2="635.6"/><line x1="0" y1="695.4" x2="1200" y2="695.4"/><line x1="0" y1="764.4" x2="1200" y2="764.4"/><line x1="232" y1="470" x2="-920" y2="750"/><line x1="278" y1="470" x2="-730" y2="750"/><line x1="324" y1="470" x2="-540" y2="750"/><line x1="370" y1="470" x2="-350" y2="750"/><line x1="416" y1="470" x2="-160" y2="750"/><line x1="462" y1="470" x2="30" y2="750"/><line x1="508" y1="470" x2="220" y2="750"/><line x1="554" y1="470" x2="410" y2="750"/><line x1="600" y1="470" x2="600" y2="750"/><line x1="646" y1="470" x2="790" y2="750"/><line x1="692" y1="470" x2="980" y2="750"/><line x1="738" y1="470" x2="1170" y2="750"/><line x1="784" y1="470" x2="1360" y2="750"/><line x1="830" y1="470" x2="1550" y2="750"/><line x1="876" y1="470" x2="1740" y2="750"/><line x1="922" y1="470" x2="1930" y2="750"/><line x1="968" y1="470" x2="2120" y2="750"/></g>
+
+      <circle cx="900" cy="170" r="86" fill="#ffcf7a" opacity="0.35"/>
+      <g fill="#c9a36a">
+        <path d="M120 470V300a70 70 0 0 1 140 0v170h-44V300a26 26 0 0 0-52 0v170Z" opacity="0.85"/>
+        <path d="M820 470V280a86 86 0 0 1 172 0v190h-40V280a46 46 0 0 0-92 0v190Z" opacity="0.7"/>
+        <rect x="300" y="330" width="220" height="140" fill="#b98f55"/>
+      </g>
+      <g fill="#8d6a3d"><rect x="316" y="346" width="88" height="88"/><rect x="420" y="346" width="84" height="52"/></g>
+      <g stroke="#ffe6b0" stroke-width="3" opacity="0.9">
+        <line x1="640" y1="230" x2="640" y2="300"/><line x1="610" y1="265" x2="670" y2="265"/>
+      </g>
+      <circle cx="640" cy="265" r="26" fill="none" stroke="#ffe6b0" stroke-width="3" opacity="0.75"/>
+      <g fill="#6f5330"><rect x="520" y="440" width="70" height="60"/><rect x="700" y="452" width="54" height="48"/></g>
+<rect width="1200" height="750" fill="url(#fade)"/>
+<rect width="1200" height="750" fill="url(#vig)"/>
+</svg>
