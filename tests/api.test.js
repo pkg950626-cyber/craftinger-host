@@ -353,3 +353,65 @@ test('blue, green and purple themes plus a custom accent persist to the public s
   assert.equal(site.data.appearance.preset, 'custom');
   assert.equal(site.data.appearance.colors.primary, '#7c3aed', 'the custom accent is applied');
 });
+
+test('owner content, settings and audit pages load real data and a setting save persists', async () => {
+  const cookie = await ownerLogin();
+
+  for (const [pathname, labelText] of [
+    ['/api/admin/content', 'content'],
+    ['/api/admin/settings', 'settings'],
+    ['/api/admin/audit', 'audit log'],
+  ]) {
+    const res = await request(pathname, { cookie });
+    assert.equal(res.status, 200, `${labelText} endpoint loads (${res.status})`);
+    assert.ok(res.data && typeof res.data === 'object', `${labelText} returns a payload`);
+  }
+
+  const saved = await request('/api/admin/settings/general', {
+    method: 'PUT',
+    cookie,
+    body: { website_name: 'CRAFTINGER', currency: 'USD' },
+  });
+  assert.equal(saved.status, 200, 'general settings save');
+
+  const reloaded = await request('/api/admin/settings', { cookie });
+  assert.equal(reloaded.status, 200, 'settings reload after saving');
+  assert.ok(JSON.stringify(reloaded.data).includes('CRAFTINGER'), 'the saved value is read back from the database');
+
+  const audit = await request('/api/admin/audit', { cookie });
+  assert.ok(listOf(audit.data, 'logs').length > 0 || listOf(audit.data, 'audit').length > 0, 'the save is recorded in the audit log');
+});
+
+test('notifications mark one and all as read and the state persists', async () => {
+  const cookie = await ownerLogin();
+  const customer = await registerCustomer('notify');
+  const users = listOf((await request('/api/admin/users', { cookie })).data, 'users');
+  const user = users.find((u) => u.email === customer.email);
+  assert.ok(user, 'the new customer is listed for the owner');
+
+  const plans = listOf((await request('/api/admin/plans', { cookie })).data, 'plans');
+  assert.ok(plans.length >= 2, 'at least two plans exist to notify about');
+  for (const plan of plans.slice(0, 2)) {
+    const gift = await request('/api/admin/gifts', {
+      method: 'POST',
+      cookie,
+      body: { user_id: user.id, plan_id: plan.id, billing_cycle: 'monthly', duration_days: 7, reason: 'Notification regression test' },
+    });
+    assert.ok([200, 201].includes(gift.status), `notification created by gift (${gift.status})`);
+  }
+
+  const list = listOf((await request('/api/customer/notifications', { cookie: customer.cookie })).data, 'notifications');
+  const unread = list.filter((n) => !n.read_at);
+  assert.ok(unread.length >= 2, 'the customer receives unread notifications');
+
+  const one = await request(`/api/customer/notifications/${unread[0].id}/read`, { method: 'POST', cookie: customer.cookie });
+  assert.equal(one.status, 200, 'a single notification is marked read');
+  const afterOne = listOf((await request('/api/customer/notifications', { cookie: customer.cookie })).data, 'notifications');
+  assert.ok(afterOne.find((n) => n.id === unread[0].id)?.read_at, 'that notification is stored as read');
+  assert.ok(afterOne.filter((n) => !n.read_at).length >= 1, 'the other notifications stay unread');
+
+  const all = await request('/api/customer/notifications/read-all', { method: 'POST', cookie: customer.cookie });
+  assert.equal(all.status, 200, 'mark all read succeeds');
+  const afterAll = listOf((await request('/api/customer/notifications', { cookie: customer.cookie })).data, 'notifications');
+  assert.equal(afterAll.filter((n) => !n.read_at).length, 0, 'every notification is read and stays read');
+});
