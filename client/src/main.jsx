@@ -11,7 +11,9 @@ import Order from './pages/Order.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import AdminApp from './pages/admin/AdminApp.jsx';
 import { Loading, Btn } from './ui.jsx';
+import AnimatedBackground from './components/AnimatedBackground.jsx';
 import './styles.css';
+import './premium.css';
 
 function RequireAuth({ children }) {
   const { user, loading } = useSite();
@@ -87,6 +89,7 @@ createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       <SiteProvider>
+        <AnimatedBackground />
         <App />
       </SiteProvider>
     </BrowserRouter>

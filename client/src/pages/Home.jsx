@@ -38,6 +38,20 @@ function ConsoleMock({ stats }) {
   );
 }
 
+function ServerStack() {
+  return (
+    <div className="server-3d" aria-hidden="true">
+      <div className="server-ring" />
+      <div className="server-stack">
+        <div className="server-tile tile-1"><span className="led" /><b>Game</b><i>NVMe</i></div>
+        <div className="server-tile tile-2"><span className="led" /><b>VPS</b><i>NVMe</i></div>
+        <div className="server-tile tile-3"><span className="led" /><b>Dedi</b><i>Bare metal</i></div>
+      </div>
+      <div className="server-glow" />
+    </div>
+  );
+}
+
 export default function Home() {
   const { content, currency, stats, general } = useSite();
   const plansQ = useApi('/public/plans');
@@ -87,7 +101,10 @@ export default function Home() {
               </ul>
             ) : null}
           </div>
-          <ConsoleMock stats={stats} />
+          <div className="hero-visual">
+            <ServerStack />
+            <ConsoleMock stats={stats} />
+          </div>
         </div>
       </section>
 

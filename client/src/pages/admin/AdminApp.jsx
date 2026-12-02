@@ -7,6 +7,7 @@ import {
   Modal, useToast, PageHeader, StatCard, ErrorBox,
 } from '../../ui.jsx';
 import { useRows, AdminTable, Toolbar, Search, Bool, Group, FormGrid, pickArray } from './lib.jsx';
+import MobileNavToggle from '../../components/MobileNavToggle.jsx';
 import {
   OrdersPage, PaymentsPage, PaymentMethodsPage, InvoicesPage, DiscountsPage, GiftsPage,
   TicketsPage, NotificationsPage,
@@ -99,6 +100,7 @@ export default function AdminApp() {
 
   return (
     <div className="app-shell">
+      <MobileNavToggle label="Open owner navigation" />
       <aside className="app-side">
         <Link to="/admin" className="app-brand">
           <span className="logo-mark">C</span>
