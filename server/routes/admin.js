@@ -973,6 +973,17 @@ router.post('/gifts', requireAdmin('gifts.manage'), (req, res) => {
   const plan = db.prepare('SELECT * FROM plans WHERE id = ?').get(planId);
   if (!plan) return fail(res, 400, 'Choose a plan.', 'invalid_plan');
   if (reason.length < 3) return fail(res, 400, 'Add a reason for the gift.', 'reason_required');
+  // Double-submit guard: the same customer must not receive the same plan twice
+  // within a couple of minutes (double-clicked button or repeated request).
+  const duplicate = db
+    .prepare(
+      `SELECT id, number FROM orders WHERE is_gift = 1 AND user_id = ? AND plan_id = ? AND status = 'active'
+       AND created_at >= datetime('now', '-2 minutes') ORDER BY id DESC LIMIT 1`,
+    )
+    .get(userId, planId);
+  if (duplicate) {
+    return fail(res, 409, `This gift was just created as ${duplicate.number}. Check the gifted orders list before sending it again.`, 'duplicate_gift');
+  }
   const cycle = req.body.billing_cycle === 'yearly' ? 'yearly' : 'monthly';
   const days = req.body.duration_days ? Math.max(1, Math.round(number(req.body.duration_days))) : cycle === 'yearly' ? 365 : 30;
   const location = plan.location_id ? db.prepare('SELECT name FROM locations WHERE id = ?').get(plan.location_id) : null;
