@@ -1058,16 +1058,31 @@ function TicketDetail() {
 /* ------------------------------------------------------------- notifications */
 
 function Notifications({ onChange }) {
+  const toast = useToast();
   const { data, loading, error, reload } = useApi('/customer/notifications');
   const list = data?.notifications || [];
+  const unreadCount = list.filter((n) => !n.read_at).length;
 
+  // The API exposes POST /customer/notifications/read-all (the old code called
+  // /read, which 404'd and silently did nothing).
   async function markAll() {
     try {
-      await api('/customer/notifications/read', { method: 'POST' });
-      reload();
+      await api('/customer/notifications/read-all', { method: 'POST' });
+      await reload();
       onChange?.();
-    } catch {
-      /* ignore */
+      toast.success('All notifications marked as read.');
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  async function markOne(id) {
+    try {
+      await api(`/customer/notifications/${id}/read`, { method: 'POST' });
+      await reload();
+      onChange?.();
+    } catch (err) {
+      toast.error(err.message);
     }
   }
 
@@ -1076,7 +1091,7 @@ function Notifications({ onChange }) {
       <PageHeader
         title="Notifications"
         sub="Order, payment, service and support updates."
-        actions={<Btn variant="ghost" size="sm" icon="check" onClick={markAll}>Mark all read</Btn>}
+        actions={<Btn variant="ghost" size="sm" icon="check" onClick={markAll} disabled={!unreadCount}>{unreadCount ? `Mark all read (${unreadCount})` : 'All read'}</Btn>}
       />
       {loading ? <Loading /> : error ? <ErrorBox error={error} onRetry={reload} /> : list.length === 0 ? <Empty title="No notifications" /> : (
         <Card>
@@ -1089,7 +1104,14 @@ function Notifications({ onChange }) {
                   <span className="tiny muted">{date(n.created_at, true)}</span>
                 </div>
                 <div className="small muted" style={{ whiteSpace: 'pre-wrap' }}>{n.body}</div>
-                {n.link ? <Link className="small" to={n.link}>Open</Link> : null}
+                <div className="row" style={{ gap: '0.5rem', marginTop: '0.35rem' }}>
+                  {n.link ? (
+                    <Link className="small" to={n.link} onClick={() => { if (!n.read_at) markOne(n.id); }}>Open</Link>
+                  ) : null}
+                  {!n.read_at ? (
+                    <button type="button" className="link-btn small" onClick={() => markOne(n.id)}>Mark as read</button>
+                  ) : null}
+                </div>
               </div>
             </div>
           ))}
