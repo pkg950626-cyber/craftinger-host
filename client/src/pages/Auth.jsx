@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../site.jsx';
 import { api } from '../api.js';
@@ -13,19 +13,70 @@ const OAUTH_ERRORS = {
   account_suspended: 'This account is suspended. Contact support.',
 };
 
+/* Password input with an explicit, always-visible show/hide control. */
+function PasswordField({ label, hint, value, onChange, autoComplete, placeholder, minLength, showState, onToggle }) {
+  const id = useId();
+  return (
+    <Field label={label} hint={hint} htmlFor={id}>
+      <div className="pw-wrap">
+        <Input
+          id={id}
+          required
+          type={showState ? 'text' : 'password'}
+          autoComplete={autoComplete}
+          minLength={minLength}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+        />
+        <button
+          type="button"
+          className="pw-toggle"
+          onClick={onToggle}
+          aria-pressed={showState}
+          aria-label={showState ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+        >
+          {showState ? 'Hide' : 'Show'}
+        </button>
+      </div>
+    </Field>
+  );
+}
+
 function AuthShell({ title, sub, children, footer }) {
   const { general } = useSite();
+  const brand = general.logoText || 'CRAFTINGER';
   return (
     <div className="auth-shell">
-      <div className="auth-card">
+      <aside className="auth-side">
         <Link to="/" className="brand auth-brand">
           <span className="brand-mark"><Icon name="bolt" size={18} /></span>
-          <span className="brand-text">{general.logoText || 'CRAFTINGER'}</span>
+          <span className="brand-text">{brand}</span>
         </Link>
-        <h1>{title}</h1>
-        {sub ? <p className="small muted" style={{ marginTop: 0 }}>{sub}</p> : null}
-        {children}
-        {footer ? <div className="auth-foot">{footer}</div> : null}
+        <h2 className="auth-side-title">Infrastructure built for players, not paperwork.</h2>
+        <ul className="auth-points">
+          <li><Icon name="server" size={16} /><span>Game, VPS and dedicated hosting with instant setup.</span></li>
+          <li><Icon name="shield" size={16} /><span>Protected accounts with secure sessions.</span></li>
+          <li><Icon name="ticket" size={16} /><span>Real support tickets answered by the hosting team.</span></li>
+        </ul>
+        <p className="auth-side-foot">
+          Need a hand? {general.contactEmail
+            ? <a href={`mailto:${general.contactEmail}`}>{general.contactEmail}</a>
+            : <Link to="/support">Contact support</Link>}
+        </p>
+      </aside>
+
+      <div className="auth-form-wrap">
+        <div className="auth-card">
+          <Link to="/" className="brand auth-brand auth-brand-compact">
+            <span className="brand-mark"><Icon name="bolt" size={16} /></span>
+            <span className="brand-text">{brand}</span>
+          </Link>
+          <h1>{title}</h1>
+          {sub ? <p className="auth-sub">{sub}</p> : null}
+          {children}
+          {footer ? <div className="auth-foot">{footer}</div> : null}
+        </div>
       </div>
     </div>
   );
@@ -50,16 +101,19 @@ export function Login() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
+  const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState(OAUTH_ERRORS[params.get('error')] || '');
   const [busy, setBusy] = useState(false);
   const next = params.get('next') || '';
 
   const submit = async (e) => {
     e.preventDefault();
-    setBusy(true);
     setError('');
+    if (!form.email.trim()) return setError('Enter the email address for your account.');
+    if (!form.password) return setError('Enter your password.');
+    setBusy(true);
     try {
-      await api('/auth/login', { method: 'POST', body: form });
+      await api('/auth/login', { method: 'POST', body: { email: form.email.trim(), password: form.password } });
       const me = await api('/auth/me');
       setUser(me.user);
       const target = next || (me.user?.admin_access ? '/admin' : '/dashboard');
@@ -74,15 +128,36 @@ export function Login() {
     <AuthShell
       title="Welcome back"
       sub="Sign in to manage your servers, invoices and support tickets."
-      footer={<>New to CRAFTINGER? <Link to="/register">Create an account</Link></>}
+      footer={<>Don&apos;t have an account? <Link to="/register">Sign up</Link></>}
     >
       {error ? <Alert tone="error">{error}</Alert> : null}
-      <form onSubmit={submit}>
-        <Field label="Email"><Input required type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" /></Field>
-        <Field label="Password"><Input required type="password" autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="••••••••" /></Field>
-        <div className="row-between" style={{ marginBottom: '0.9rem' }}>
+      <form onSubmit={submit} noValidate>
+        <Field label="Email" htmlFor="login-email">
+          <Input
+            id="login-email"
+            required
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            placeholder="you@example.com"
+          />
+        </Field>
+        <PasswordField
+          label="Password"
+          value={form.password}
+          onChange={(e) => setForm({ ...form, password: e.target.value })}
+          autoComplete="current-password"
+          placeholder="Your password"
+          showState={showPw}
+          onToggle={() => setShowPw((s) => !s)}
+        />
+        <div className="auth-actions">
+          <label className="auth-check">
+            <input type="checkbox" defaultChecked /> <span>Keep me signed in</span>
+          </label>
           <Link to="/forgot-password" className="small">Forgot password?</Link>
-          <Link to="/register" className="small">Create account</Link>
         </div>
         <Btn variant="primary" block type="submit" loading={busy} icon="logout">Sign in</Btn>
       </form>
@@ -96,19 +171,23 @@ export function Register() {
   const { setUser } = useSite();
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
+  const [show, setShow] = useState({ password: false, confirm: false });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
-    if (form.password !== form.confirm) {
-      setError('Passwords do not match.');
-      return;
-    }
-    setBusy(true);
     setError('');
+    if (form.name.trim().length < 2) return setError('Enter your full name (at least 2 characters).');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return setError('Enter a valid email address.');
+    if (form.password.length < 8) return setError('Your password must be at least 8 characters.');
+    if (form.password !== form.confirm) return setError('Passwords do not match.');
+    setBusy(true);
     try {
-      await api('/auth/register', { method: 'POST', body: { name: form.name, email: form.email, password: form.password } });
+      await api('/auth/register', {
+        method: 'POST',
+        body: { name: form.name.trim(), email: form.email.trim(), password: form.password },
+      });
       const me = await api('/auth/me');
       setUser(me.user);
       navigate('/dashboard', { replace: true });
@@ -122,16 +201,56 @@ export function Register() {
     <AuthShell
       title="Create your account"
       sub="Free to create. You only pay when you order a service."
-      footer={<>Already registered? <Link to="/login">Sign in</Link></>}
+      footer={<>Already have an account? <Link to="/login">Login</Link></>}
     >
       {error ? <Alert tone="error">{error}</Alert> : null}
-      <form onSubmit={submit}>
-        <Field label="Full name"><Input required minLength={2} autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Alex Carter" /></Field>
-        <Field label="Email"><Input required type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" /></Field>
-        <Field label="Password" hint="At least 8 characters."><Input required type="password" minLength={8} autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></Field>
-        <Field label="Confirm password"><Input required type="password" minLength={8} autoComplete="new-password" value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} /></Field>
+      <form onSubmit={submit} noValidate>
+        <Field label="Full name" htmlFor="reg-name">
+          <Input
+            id="reg-name"
+            required
+            minLength={2}
+            autoComplete="name"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            placeholder="Alex Carter"
+          />
+        </Field>
+        <Field label="Email" htmlFor="reg-email">
+          <Input
+            id="reg-email"
+            required
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            placeholder="you@example.com"
+          />
+        </Field>
+        <PasswordField
+          label="Password"
+          hint="At least 8 characters."
+          value={form.password}
+          onChange={(e) => setForm({ ...form, password: e.target.value })}
+          autoComplete="new-password"
+          placeholder="Create a password"
+          minLength={8}
+          showState={show.password}
+          onToggle={() => setShow((s) => ({ ...s, password: !s.password }))}
+        />
+        <PasswordField
+          label="Confirm password"
+          value={form.confirm}
+          onChange={(e) => setForm({ ...form, confirm: e.target.value })}
+          autoComplete="new-password"
+          placeholder="Repeat your password"
+          minLength={8}
+          showState={show.confirm}
+          onToggle={() => setShow((s) => ({ ...s, confirm: !s.confirm }))}
+        />
         <Btn variant="primary" block type="submit" loading={busy} icon="user">Create account</Btn>
-        <p className="tiny mt-2" style={{ marginBottom: 0 }}>
+        <p className="auth-terms">
           By creating an account you accept the <Link to="/terms">terms</Link>, <Link to="/privacy">privacy policy</Link> and <Link to="/refund-policy">refund policy</Link>.
         </p>
       </form>
@@ -161,7 +280,9 @@ export function ForgotPassword() {
       {state.message ? <Alert tone={state.message.includes('not configured') ? 'warning' : 'success'}>{state.message}</Alert> : null}
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
       <form onSubmit={submit}>
-        <Field label="Email"><Input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></Field>
+        <Field label="Email" htmlFor="forgot-email">
+          <Input id="forgot-email" required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+        </Field>
         <Btn variant="primary" block type="submit" loading={state.busy} icon="mail">Send reset link</Btn>
       </form>
     </AuthShell>
@@ -173,6 +294,7 @@ export function ResetPassword() {
   const navigate = useNavigate();
   const token = params.get('token') || '';
   const [form, setForm] = useState({ password: '', confirm: '' });
+  const [show, setShow] = useState({ password: false, confirm: false });
   const [state, setState] = useState({ busy: false, message: '', error: '' });
 
   useEffect(() => {
@@ -200,8 +322,25 @@ export function ResetPassword() {
       {state.message ? <Alert tone="success">{state.message}</Alert> : null}
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
       <form onSubmit={submit}>
-        <Field label="New password" hint="At least 8 characters."><Input required type="password" minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></Field>
-        <Field label="Confirm new password"><Input required type="password" minLength={8} value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} /></Field>
+        <PasswordField
+          label="New password"
+          hint="At least 8 characters."
+          value={form.password}
+          onChange={(e) => setForm({ ...form, password: e.target.value })}
+          autoComplete="new-password"
+          minLength={8}
+          showState={show.password}
+          onToggle={() => setShow((s) => ({ ...s, password: !s.password }))}
+        />
+        <PasswordField
+          label="Confirm new password"
+          value={form.confirm}
+          onChange={(e) => setForm({ ...form, confirm: e.target.value })}
+          autoComplete="new-password"
+          minLength={8}
+          showState={show.confirm}
+          onToggle={() => setShow((s) => ({ ...s, confirm: !s.confirm }))}
+        />
         <Btn variant="primary" block type="submit" loading={state.busy} disabled={!token} icon="lock">Update password</Btn>
       </form>
     </AuthShell>
