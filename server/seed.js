@@ -1,7 +1,7 @@
 import db, { getSetting, setSetting } from './db.js';
 import { defaultRoleDefinitions } from './lib/permissions.js';
 import { hashPassword } from './lib/crypto.js';
-import { DEFAULT_SETTINGS, defaultAppearance } from './lib/theme.js';
+import { DEFAULT_SETTINGS, THEME_PRESETS, defaultAppearance } from './lib/theme.js';
 
 const OWNER_EMAILS = ['pkg950626@gmail.com', 'sudais7881@gmail.com'];
 
@@ -101,7 +101,23 @@ function seedSettings() {
   for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
     if (!getSetting(key, null)) setSetting(key, value);
   }
-  if (!getSetting('appearance', null)) setSetting('appearance', defaultAppearance());
+
+  const stored = getSetting('appearance', null);
+  if (!stored) {
+    setSetting('appearance', defaultAppearance());
+    return;
+  }
+
+  // Design refresh: move a pre-violet premium-dark look onto the new palette
+  // exactly once. Owner choices (fonts, radius, layout, header/footer, custom
+  // CSS, animations) and any non-default theme are preserved untouched.
+  if (!stored.designVersion) {
+    const isStockDark = !stored.theme || stored.theme === 'premium-dark';
+    const preset = THEME_PRESETS.find((p) => p.id === (stored.theme || 'premium-dark'));
+    const upgraded = { ...stored, designVersion: 2 };
+    if (isStockDark && preset) upgraded.colors = { ...preset.colors };
+    setSetting('appearance', upgraded);
+  }
 }
 
 function seedOwners() {
