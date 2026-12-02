@@ -7,6 +7,7 @@ import {
   Modal, useToast, PageHeader, Tabs, ErrorBox, useApi, Switch,
 } from '../ui.jsx';
 import '../dashboard.css';
+import MobileNavToggle from '../components/MobileNavToggle.jsx';
 
 const NAV = [
   { group: 'Overview', items: [{ to: '/dashboard', label: 'Dashboard', icon: 'dashboard', end: true }] },
@@ -85,6 +86,7 @@ function Shell() {
 
   return (
     <div className="app-shell">
+      <MobileNavToggle label="Open dashboard navigation" />
       <aside className="app-side" style={open ? undefined : undefined}>
         <Link to="/" className="side-brand">
           <span className="brand-mark"><Icon name="bolt" size={16} /></span>
