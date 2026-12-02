@@ -40,6 +40,24 @@ export default function PreviewPage() {
   const [nonce, setNonce] = useState(0);
   const [refreshedAt, setRefreshedAt] = useState(() => new Date());
   const frame = useRef(null);
+  const stage = useRef(null);
+  const [isFull, setIsFull] = useState(false);
+
+  useEffect(() => {
+    const onFs = () => setIsFull(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (stage.current?.requestFullscreen) await stage.current.requestFullscreen();
+      else toast.error('Fullscreen is not supported in this browser.');
+    } catch {
+      toast.error('Fullscreen was blocked by the browser.');
+    }
+  };
 
   const reload = useCallback((silent = false) => {
     setNonce((n) => n + 1);
@@ -64,6 +82,7 @@ export default function PreviewPage() {
         actions={(
           <>
             <Btn icon="refresh" onClick={() => reload()}>Reload</Btn>
+            <Btn icon="panel" onClick={toggleFullscreen}>{isFull ? 'Exit fullscreen' : 'Fullscreen'}</Btn>
             <Btn icon="eye" href={path} target="_blank" rel="noreferrer">Open in new tab</Btn>
             <Btn variant="primary" icon="globe" to="/">View public site</Btn>
           </>
@@ -105,7 +124,7 @@ export default function PreviewPage() {
         <span className="small muted">Refreshed {refreshedAt.toLocaleTimeString()}</span>
       </div>
 
-      <div className="preview-stage">
+      <div className="preview-stage" ref={stage} data-fullscreen={isFull ? 'true' : 'false'}>
         <div className="preview-frame" style={{ width: deviceWidth }}>
           <div className="preview-chrome">
             <span className="dot" /><span className="dot" /><span className="dot" />
