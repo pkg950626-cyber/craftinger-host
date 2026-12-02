@@ -5,6 +5,7 @@ import { api } from '../api.js';
 import { Btn, Icon, useToast } from '../ui.jsx';
 
 const NAV = [
+  { to: '/games', label: 'Games' },
   { to: '/game-hosting', label: 'Game Hosting' },
   { to: '/vps-hosting', label: 'VPS Hosting' },
   { to: '/dedicated-servers', label: 'Dedicated' },

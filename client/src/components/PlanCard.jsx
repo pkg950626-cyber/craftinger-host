@@ -2,6 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { money, ram } from '../api.js';
 import { Badge, Btn, Card, Icon } from '../ui.jsx';
+import { gameArt } from '../games.js';
+import '../games.css';
 
 export function specLines(plan) {
   const lines = [];
@@ -77,15 +79,17 @@ export default function PlanCard({ plan, currency = 'USD', showGame = false }) {
 }
 
 export function GameTile({ game }) {
-  const initials = (game.name || '')
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
   return (
-    <Card hover as={Link} to={`/game-hosting?game=${encodeURIComponent(game.slug)}`} className="game-tile" style={{ color: 'inherit' }}>
-      <span className="glyph">{initials}</span>
+    <Card hover as={Link} to={`/games/${encodeURIComponent(game.slug)}`} className="game-tile" style={{ color: 'inherit' }}>
+      <img
+        className="game-thumb"
+        src={gameArt(game.slug)}
+        alt=""
+        width="1200"
+        height="750"
+        loading="lazy"
+        decoding="async"
+      />
       <div>
         <h4>{game.name}</h4>
         <p>{game.plans} plan{game.plans === 1 ? '' : 's'} · from {money(game.minPrice)}</p>

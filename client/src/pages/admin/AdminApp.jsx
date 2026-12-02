@@ -13,6 +13,7 @@ import {
   TicketsPage, NotificationsPage,
 } from './AdminSales.jsx';
 import { ContentPage, SettingsPage, ThemePage, AuditPage, BackupsPage } from './AdminSettings.jsx';
+import PreviewPage from './AdminPreview.jsx';
 import '../../dashboard.css';
 import './admin.css';
 
@@ -61,6 +62,7 @@ const NAV = [
   {
     group: 'Website',
     items: [
+      { to: '/admin/preview', icon: 'eye', label: 'Live Preview' },
       { to: '/admin/content', icon: 'edit', label: 'Content' },
       { to: '/admin/settings', icon: 'settings', label: 'Website Settings' },
       { to: '/admin/theme', icon: 'palette', label: 'Theme & Appearance' },
@@ -169,6 +171,7 @@ export default function AdminApp() {
             <Route path="settings" element={<SettingsPage />} />
             <Route path="theme" element={<ThemePage />} />
             <Route path="audit" element={<AuditPage />} />
+            <Route path="preview" element={<PreviewPage />} />
             <Route path="backups" element={<BackupsPage />} />
             <Route path="*" element={<Empty title="Unknown panel page" />} />
           </Routes>

@@ -8,9 +8,12 @@ import { GameHosting, VpsHosting, DedicatedServers, Pricing, LocationsPage, Feat
 import { About, Contact, Support, KnowledgeBase, KbArticle, Legal } from './pages/Content.jsx';
 import { Login, Register, ForgotPassword, ResetPassword, NotFound, Maintenance } from './pages/Auth.jsx';
 import Order from './pages/Order.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import AdminApp from './pages/admin/AdminApp.jsx';
+import { GameLibrary, GameDetail } from './pages/Games.jsx';
 import { Loading, Btn } from './ui.jsx';
+
+// Owner panel and customer dashboard load on demand to keep the public bundle small.
+const Dashboard = React.lazy(() => import('./pages/Dashboard.jsx'));
+const AdminApp = React.lazy(() => import('./pages/admin/AdminApp.jsx'));
 import AnimatedBackground from './components/AnimatedBackground.jsx';
 import './styles.css';
 import './premium.css';
@@ -53,9 +56,12 @@ function App() {
   }
 
   return (
+    <React.Suspense fallback={<div className="boot"><Loading label="Loading CRAFTINGER…" /></div>}>
     <Routes>
       <Route element={<SiteLayout />}>
         <Route path="/" element={<Home />} />
+        <Route path="/games" element={<GameLibrary />} />
+        <Route path="/games/:slug" element={<GameDetail />} />
         <Route path="/game-hosting" element={<GameHosting />} />
         <Route path="/vps-hosting" element={<VpsHosting />} />
         <Route path="/dedicated-servers" element={<DedicatedServers />} />
@@ -82,6 +88,7 @@ function App() {
       <Route path="/dashboard/*" element={<RequireAuth><Dashboard /></RequireAuth>} />
       <Route path="/admin/*" element={<RequireAdmin><AdminApp /></RequireAdmin>} />
     </Routes>
+    </React.Suspense>
   );
 }
 
